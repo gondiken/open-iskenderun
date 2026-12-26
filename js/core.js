@@ -4,7 +4,7 @@ export const $=i=>document.getElementById(i),BX=[-7000,-7000,7000,7400],D2R=Math
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const rnd=s=>{let a=(s*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
-export const fmt=n=>n.toLocaleString('en');
+export {fmt} from './i18n.js';
 export const D={TR:null,BL:null,RD:null,NAMES:null,SIGNS:null,EX:null,TREES:null,SRV:null,CH:null,tiles:new Map(),seaPx:()=>false};
 const SIZE={terrain:.5,buildings:3.58,roads:.76,names:.02,signs:.07,trees:1.3,extras:.02,services:.05,change:.01},tot=Object.values(SIZE).reduce((a,b)=>a+b)*1e6;let got=0;
 export async function getJSON(n,count=true){
@@ -52,7 +52,7 @@ export function lonlat(x,y){const E=(x+247000-5e5)/.9996,N=(y+4053000)/.9996,a=6
 // ---- places
 export const spots=[],hoods=[];
 export function hoodAt(x,y){let b='',d=1e9;for(const h of hoods){const e=Math.hypot(h.x-x,h.y-y);if(e<d&&h.n!=='İskenderun'){d=e;b=h.n}}return b}
-export const fold=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+export const fold=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي');
 // ---- sun over İskenderun, local time UTC+3
 export function sunAt(hour,season){const dec={'21 Jun':23.44,'21 Mar':0,'21 Dec':-23.44}[season]*D2R,ph=36.587*D2R,h=(hour-12.59)*15*D2R,y=Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(h);
   return[-Math.cos(dec)*Math.sin(h),y,Math.cos(ph)*Math.sin(dec)-Math.sin(ph)*Math.cos(dec)*Math.cos(h)]} // east, up, north

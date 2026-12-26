@@ -12,6 +12,7 @@ Made after [Open Cambridge](https://github.com/burhanazeem/open-cambridge), and 
 - **Shady routes.** Pick two points and an hour. It compares the shortest walk with the shadiest one, using building and tree shadows.
 - **10-minute walk.** See what is within ten minutes of any point, or colour the whole city by walking time to the nearest pharmacy, school, grocery and so on.
 - **Since 2022.** Slide between satellite images from August 2022 and August 2026, see the city on 12 February 2023, six days after the first earthquakes, see where the ground measurably changed, and play ten years of new building.
+- **Three languages.** English, Turkish and Arabic, with a mirrored layout for Arabic. It starts in the browser's language and remembers the visitor's choice.
 - **Fix the map.** Count a building's floors and send a correction.
 
 ## Run it
@@ -28,7 +29,7 @@ For GitHub Pages: Settings → Pages → Deploy from a branch → `main`, `/ (ro
 - Only 17 shadow heights could be checked against a recorded one. Half were within 1.9 m, and 10 were within one floor.
 - Estimates tend to run low. Against the buildings with a recorded height, half were off by more than 3.4 m.
 - Most outlines were last edited between February and May 2023. The model can show buildings that have since collapsed or been demolished. **It says nothing about whether a particular building survived.**
-- **Stories and street names** were gathered by an AI from search summaries of the linked sources, not the full texts. Check a source before quoting it.
+- **Stories and street names** were gathered by an AI, mostly from search summaries of the linked sources rather than the full texts. Check a source before quoting it.
 - **Check a home** depends on the same heights, so treat its sun hours and sea views as estimates.
 - Service listings are incomplete. A gap on the walking-time map can be a missing listing.
 - Facades, balconies, rooms, vehicles, people and street furniture are illustration.
@@ -39,12 +40,16 @@ Do not use it for measurement, planning, damage assessment, safety or navigation
 
 Click a building under **Fix the map**, set the floors you count, and send it. To fix it for everyone, add `building:levels` to the building on [OpenStreetMap](https://www.openstreetmap.org/).
 
+## Correct a translation
+
+Every text is one line in `data/words.json`: `[English, Turkish, Arabic]`. Change the line and reload. If you change an English text in the code or in `stories.json` or `origins.json`, change it there too, because the English text is the key. The translations were made by an AI and have not been checked by a native speaker. Street and place names stay as they are on the signs.
+
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `index.html` | Page, styles, About text |
-| `js/` | `core` data and geometry, `look` light and materials, `facade` buildings, `city` atlas, `street` street level, `walker` movement, `tools` routes and walking time, `main` interface |
+| `js/` | `core` data and geometry, `look` light and materials, `facade` buildings, `city` atlas, `street` street level, `walker` movement, `tools` routes and walking time, `home` sun and sea view, `i18n` languages, `main` interface |
 | `data/` | Everything the page loads |
 | `pipeline/` | Python scripts that made `data/`, in order |
 | `vendor/open-cambridge/` | Files reused from Open Cambridge, with their licences |

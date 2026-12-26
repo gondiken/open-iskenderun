@@ -1,5 +1,6 @@
 // Walking. You move only while you hold a key, a button or the stick, or after tapping a spot. Any new touch stops you.
 // Nothing turns the view except you. The one exception is following a chosen route, which you start and can pause.
+import {t,lang} from './i18n.js';
 import * as T from 'three';
 import {$,D,H,clamp,lerp,wrap,at,edgesIn,edgeNear,project,walkable,blocked,nodes,edges,hoodAt,near} from './core.js';
 import {scene,cam,S,shadow,U} from './look.js';
@@ -35,7 +36,7 @@ export function update(dt){
   return!!(on||tl||jt)}
 export function view(sync){const e=onRoad(W.x,W.y),z=H(W.x,W.y)+(e?.03:.16);W.z=W.z===undefined||sync?z:lerp(W.z,z,.25);cam.position.set(W.x,W.z+1.66+Math.sin(W.bob*4.2)*.012*(W.v>0?1:0),-W.y);const cp=Math.cos(W.pitch);cam.lookAt(W.x+Math.cos(W.yaw)*cp*10,cam.position.y+Math.sin(W.pitch)*10,-(W.y+Math.sin(W.yaw)*cp*10));
   paving(W.x,W.y,sync);dress(W.x,W.y);lampUniform(W.x+Math.cos(W.yaw)*14,W.y+Math.sin(W.yaw)*14);shadow(W.x+Math.cos(W.yaw)*32,-(W.y+Math.sin(W.yaw)*32),68,W.z);label();mini()}
-let lt=0;function label(){const n=performance.now();if(n-lt<300)return;lt=n;const e=edgeNear(W.x,W.y,e=>e.n>=0&&e.c!==1,60),a=e&&e.d<18?D.NAMES[e.e.n]:'Unnamed street';if($('st').textContent!==a){$('st').textContent=a;W.onlabel?.(a)}const d=['east','north-east','north','north-west','west','south-west','south','south-east'][((Math.round(W.yaw/(Math.PI/4))%8)+8)%8],h=hoodAt(W.x,W.y),s=`${h?'Near '+h+', f':'F'}acing ${d}`;if($('hd').textContent!==s)$('hd').textContent=s}
+let lt=0;function label(){const n=performance.now();if(n-lt<300&&W.lang===lang)return;W.lang=lang;lt=n;const e=edgeNear(W.x,W.y,e=>e.n>=0&&e.c!==1,60),a=e&&e.d<18?D.NAMES[e.e.n]:t('Unnamed street');if($('st').textContent!==a){$('st').textContent=a;W.onlabel?.(a)}const d=['east','north-east','north','north-west','west','south-west','south','south-east'][((Math.round(W.yaw/(Math.PI/4))%8)+8)%8],h=hoodAt(W.x,W.y),s=h?t('Near {0}, facing {1}',h,t(d)):t('Facing {0}',t(d));if($('hd').textContent!==s)$('hd').textContent=s}
 const c=$('mini').getContext('2d');let mt=0;
 function mini(){const n=performance.now();if(n-mt<60)return;mt=n;const R=156,k=1.05;c.setTransform(1,0,0,1,0,0);c.fillStyle='#e6e4cf';c.fillRect(0,0,312,312);const X=x=>R+(x-W.x)*k,Y=y=>R-(y-W.y)*k;c.fillStyle='#6fb8d2';for(let i=-8;i<8;i++)for(let j=-8;j<8;j++)if(D.seaPx(W.x+i*20+10,W.y+j*20+10))c.fillRect(X(W.x+i*20)-1,Y(W.y+j*20+20)-1,23,23);
   c.lineCap='round';c.strokeStyle='#fff';for(const e of edgesIn(W.x,W.y,150)){c.lineWidth=Math.max(3,e.w*k*1.2);c.beginPath();e.p.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke()}
