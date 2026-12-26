@@ -7,7 +7,7 @@ import {prepare,life,reset,dress} from './street.js';
 import {W,keys,setGo,turn,about,drop,face,update,view} from './walker.js';
 import * as Tl from './tools.js';
 const {$,D,H,clamp,lerp,fmt,still,small,spots,hoods,edges,at,edgeNear,lonlat,fold}=K,V=(x,y,z)=>new T.Vector3(x,y,z);
-const REPO='';   // owner/name of the public repository, for correction links
+const REPO='gondiken/open-iskenderun';   // correction links open an issue here
 $('view').append(renderer.domElement);const el=renderer.domElement;
 const ctl=new MapControls(cam,el);Object.assign(ctl,{enableDamping:!still,dampingFactor:.09,maxPolarAngle:84*K.D2R,minDistance:60,maxDistance:26000,zoomSpeed:1.1,zoomToCursor:true});
 // ---------- views
