@@ -1,37 +1,38 @@
-// Free walking. You go where you look; streets only nudge you straight. Stop always stops, turning always turns.
+// Walking. You move only while you hold a key, a button or the stick, or after tapping a spot. Any new touch stops you.
+// Nothing turns the view except you. The one exception is following a chosen route, which you start and can pause.
+import * as T from 'three';
 import {$,D,H,clamp,lerp,wrap,at,edgesIn,edgeNear,project,walkable,blocked,nodes,edges,hoodAt,near} from './core.js';
-import {cam,S,shadow,U} from './look.js';
+import {scene,cam,S,shadow,U} from './look.js';
 import {dress,paving,reset,lampUniform,onRoad,life} from './street.js';
-export const W={x:0,y:0,yaw:0,pitch:.02,v:0,go:false,fast:false,turn:null,hold:0,free:0,goal:null,route:null,ri:0,bob:0,joy:null};
+export const W={x:0,y:0,yaw:0,pitch:.02,v:0,go:false,goal:null,route:null,ri:0,bob:0,joy:null,pad:{f:0,t:0},look:0};
 export const keys=new Set();
-const dirs=(x,y,r=11)=>{const L=[];for(const e of edgesIn(x,y,r)){if(!walkable(e))continue;const p=project(e,x,y);if(p.d>r)continue;for(const d of[1,-1]){const room=d>0?e.L-p.s:p.s;if(room<3)continue;const a=at(e,p.s+d*.5),b=at(e,p.s+d*Math.min(room,9));L.push({e,d,p,a:Math.atan2(b[1]-a[1],b[0]-a[0])})}}return L};
-export function setGo(g){W.go=g;if(!g){W.v=0;W.goal=null}$('wg').textContent=g?'Stop':'Walk';$('wg').setAttribute('aria-pressed',g);S.redraw()}
-export function turn(side){ // 1 left, -1 right. Near a corner, face the street on that side; otherwise turn an eighth.
-  let best=null;for(const c of dirs(W.x,W.y,13)){const t=wrap(c.a-W.yaw)*side;if(t>.45&&t<2.5&&(!best||Math.abs(t-1.57)<Math.abs(best-1.57)))best=t}
-  const from=W.turn!==null?W.turn:W.yaw;W.turn=W.turn===null&&best?W.yaw+best*side:from+side*Math.PI/4;W.free=.5;W.pitch=lerp(W.pitch,.02,.5);S.redraw()}
-export const about=()=>{W.turn=W.yaw+Math.PI;W.free=.5;S.redraw()};
+export const moving=()=>W.v>0||!!W.goal||W.go;
+export function stop(){W.go=false;W.goal=null;W.v=0;ring.visible=false;W.onstop?.();S.redraw()}
+export function follow(){if(W.route){W.go=true;W.goal=null;W.look=0;S.redraw()}}
+const ring=new T.Mesh(new T.RingGeometry(.28,.4,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,fog:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));ring.visible=false;ring.renderOrder=9;scene.add(ring);
+export function walkTo(x,y){W.go=false;W.goal=[x,y];ring.position.set(x,H(x,y)+(onRoad(x,y)?.07:.21),-y);ring.visible=true;S.redraw()}
 const free=(x,y)=>{if(x<-6990||x>6990||y<-6990||y>7390||D.seaPx(x,y)&&!onRoad(x,y,3))return false;return!blocked(x,y)};
-function move(dx,dy){const r=.55,l=Math.hypot(dx,dy)||1,ux=dx/l*r,uy=dy/l*r;if(free(W.x+dx+ux,W.y+dy+uy)){W.x+=dx;W.y+=dy;return true}if(!free(W.x,W.y)){W.x+=dx;W.y+=dy;return true}
-  if(Math.abs(dx)>1e-4&&free(W.x+dx+Math.sign(dx)*r,W.y)){W.x+=dx;return true}if(Math.abs(dy)>1e-4&&free(W.x,W.y+dy+Math.sign(dy)*r)){W.y+=dy;return true}return false}
-export function drop(x,y,name){const n=edgeNear(x,y,e=>walkable(e)&&e.c<=10&&(name===undefined||e.n===name))||edgeNear(x,y,walkable,3000);if(!n)return false;const q=at(n.e,n.s);W.yaw=Math.atan2(q[3],q[2])+(n.s>n.e.L/2?Math.PI:0);const o=n.e.c<=7?n.e.w/2+.9:0;W.x=q[0]+Math.sin(W.yaw)*o;W.y=q[1]-Math.cos(W.yaw)*o;if(o&&blocked(W.x,W.y)){W.x=q[0];W.y=q[1]}W.pitch=.02;W.turn=W.goal=W.route=null;W.v=0;$('st').textContent='';reset();return true}
-export function face(x,y){W.yaw=Math.atan2(y-W.y,x-W.x);W.free=1e9}
-function steer(dt){ // gently line up with the street you are already facing
-  if(W.route){const R=W.route;while(W.ri<R.length-1&&Math.hypot(R[W.ri][0]-W.x,R[W.ri][1]-W.y)<5)W.ri++;const t=R[W.ri];if(W.ri===R.length-1&&Math.hypot(t[0]-W.x,t[1]-W.y)<4){W.route=null;setGo(false);$('hd').textContent='You have arrived';return}aim(t[0],t[1],dt,3.2);return}
-  let b=null;for(const c of dirs(W.x,W.y)){const k=Math.abs(wrap(c.a-W.yaw));const s=k+c.p.d*.05;if(k<.95&&(!b||s<b.s))b={...c,s}}if(!b)return;
-  const e=b.e,q=at(e,b.p.s+b.d*7),o=e.c<=7&&e.c>=2?e.w/2+.85:0,l=[Math.sin(b.a),-Math.cos(b.a)];let tx=q[0]+l[0]*o,ty=q[1]+l[1]*o;if(o&&(blocked(tx,ty)||blocked(W.x+l[0]*.8+Math.cos(b.a)*2,W.y+l[1]*.8+Math.sin(b.a)*2))){tx=q[0]+l[0]*e.w*.25;ty=q[1]+l[1]*e.w*.25}aim(tx,ty,dt,2)}
-const aim=(x,y,dt,k)=>{W.yaw+=wrap(Math.atan2(y-W.y,x-W.x)-W.yaw)*Math.min(1,dt*k)};
-export function update(dt,t){
-  const k=n=>keys.has(n),tl=(k('ArrowLeft')||k('q')?1:0)-(k('ArrowRight')||k('e')?1:0)+W.hold;
-  if(tl){W.yaw+=tl*dt*1.5;W.turn=null;W.free=.7;W.goal=null}
-  if(W.turn!==null){const d=W.turn-W.yaw,s=Math.sign(d)*Math.min(Math.abs(d),dt*(2.2+Math.abs(d)*5));W.yaw+=s;if(Math.abs(d)<.004){W.yaw=W.turn;W.turn=null}}
-  let f=(k('ArrowUp')||k('w')?1:0)-(k('ArrowDown')||k('s')?1:0),s=(k('d')?1:0)-(k('a')?1:0);if(W.joy){f-=W.joy[1];s+=W.joy[0]}
-  const sp=(W.fast||k('Shift'))?8:2.6;let gx=0,gy=0;
-  if(f||s){W.goal=null;if(W.go)setGo(false);const l=Math.max(1,Math.hypot(f,s)),c=Math.cos(W.yaw),n=Math.sin(W.yaw);gx=(c*f+n*s)/l;gy=(n*f-c*s)/l}
-  else if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);if(d<.6)W.goal=null;else{gx=(W.goal[0]-W.x)/d;gy=(W.goal[1]-W.y)/d}}
-  else if(W.go){W.free-=dt;if(W.free<0)steer(dt);gx=Math.cos(W.yaw);gy=Math.sin(W.yaw)}
-  const on=gx||gy;W.v=on?lerp(W.v,sp,Math.min(1,dt*8)):0;let moved=on&&move(gx*W.v*dt,gy*W.v*dt);if(on&&W.route&&W.go){const t=W.route[W.ri],d=Math.hypot(t[0]-W.x,t[1]-W.y);if(!moved||d>14){const k=Math.min(1,W.v*dt/Math.max(d,.01));W.x+=(t[0]-W.x)*k;W.y+=(t[1]-W.y)*k;moved=true}} // a mapped street sometimes clips a building outline
-  if(on&&!moved){if(W.goal)W.goal=null;else if(W.go){W.stuck=(W.stuck||0)+dt;W.yaw+=dt*1.6;W.free=.3;if(W.stuck>4){setGo(false);W.stuck=0}}}else W.stuck=0;
-  if(moved)W.bob+=W.v*dt;return on||tl||W.turn!==null}
+// walk, or slide along whatever is in the way at the smallest angle that is clear
+const near1=(x,y,r)=>{for(let i=0;i<8;i++)if(blocked(x+Math.cos(i*.785)*r,y+Math.sin(i*.785)*r))return true;return false};
+function move(dx,dy){const l=Math.hypot(dx,dy);if(!l)return false;const r=near1(W.x,W.y,1.25)?.6:1.25;return step(dx,dy,l,r)||r>1&&step(dx*.5,dy*.5,l*.5,.6)}
+function step(dx,dy,l,r){if(!free(W.x,W.y)){W.x+=dx;W.y+=dy;return true}const a=Math.atan2(dy,dx);
+  for(const t of[0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.4,-1.4]){const c=Math.cos(a+t),n=Math.sin(a+t),k=l*Math.cos(t);if(free(W.x+c*(k+r),W.y+n*(k+r))&&free(W.x+c*k-n*r*.8,W.y+n*k+c*r*.8)&&free(W.x+c*k+n*r*.8,W.y+n*k-c*r*.8)){W.x+=c*k;W.y+=n*k;return true}}return false}
+export function drop(x,y,name){const n=edgeNear(x,y,e=>walkable(e)&&e.c<=10&&(name===undefined||e.n===name))||edgeNear(x,y,walkable,3000);if(!n)return false;const q=at(n.e,n.s);W.yaw=Math.atan2(q[3],q[2])+(n.s>n.e.L/2?Math.PI:0);const o=n.e.c<=7?n.e.w/2+.9:0;W.x=q[0]+Math.sin(W.yaw)*o;W.y=q[1]-Math.cos(W.yaw)*o;if(o&&blocked(W.x,W.y)){W.x=q[0];W.y=q[1]}W.pitch=.02;W.goal=W.route=null;W.go=false;W.v=0;ring.visible=false;$('st').textContent='';reset();return true}
+export function face(x,y){W.yaw=Math.atan2(y-W.y,x-W.x)}
+export function update(dt){
+  const k=n=>keys.has(n),J=W.joy,tl=(k('ArrowLeft')||k('q')?1:0)-(k('ArrowRight')||k('e')?1:0)+W.pad.t;
+  if(tl)W.yaw+=tl*dt*1.5;let jt=0;if(J){jt=-Math.sign(J[0])*Math.max(0,Math.abs(J[0])-.22)**1.4*2.3;W.yaw+=jt*dt}
+  let f=(k('ArrowUp')||k('w')?1:0)-(k('ArrowDown')||k('s')?1:0)+W.pad.f,s=(k('d')?1:0)-(k('a')?1:0),sp=k('Shift')?8:3.2;
+  if(J){const y=-J[1];if(Math.abs(y)>.2){f=Math.sign(y);sp=1.4+4.2*(Math.abs(y)-.2)}}
+  let gx=0,gy=0;const c=Math.cos(W.yaw),n=Math.sin(W.yaw);
+  if(f||s){if(W.goal||W.go)stop();const l=Math.max(1,Math.hypot(f,s));gx=(c*f+n*s)/l;gy=(n*f-c*s)/l}
+  else if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);if(d<.35)stop();else{gx=(W.goal[0]-W.x)/d;gy=(W.goal[1]-W.y)/d;sp=Math.min(6,2.6+d*.12)}}
+  else if(W.go&&W.route){const R=W.route;while(W.ri<R.length-1&&Math.hypot(R[W.ri][0]-W.x,R[W.ri][1]-W.y)<3)W.ri++;const t=R[W.ri],d=Math.hypot(t[0]-W.x,t[1]-W.y);if(W.ri===R.length-1&&d<4){W.route=null;W.arrived=true;stop()}else{gx=(t[0]-W.x)/d;gy=(t[1]-W.y)/d;sp=W.fast?9:3.2;W.look-=dt;const q=R[Math.min(W.ri+1,R.length-1)];if(W.look<0)W.yaw+=wrap(Math.atan2(q[1]-W.y,q[0]-W.x)-W.yaw)*Math.min(1,dt*2.2)}}
+  const on=gx||gy;W.v=on?lerp(W.v,sp,Math.min(1,dt*10)):0;
+  if(on){let ok;if(W.go){W.x+=gx*W.v*dt;W.y+=gy*W.v*dt;ok=true}else ok=move(gx*W.v*dt,gy*W.v*dt);if(ok)W.bob+=W.v*dt;else if(W.goal)stop();
+    if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);W.best=Math.min(W.best??1e9,d);W.lag=d>W.best+.01?(W.lag||0)+dt:0;if(W.lag>.8)stop()}}
+  if(!W.goal){W.best=1e9;W.lag=0}
+  return!!(on||tl||jt)}
 export function view(sync){const e=onRoad(W.x,W.y),z=H(W.x,W.y)+(e?.03:.16);W.z=W.z===undefined||sync?z:lerp(W.z,z,.25);cam.position.set(W.x,W.z+1.66+Math.sin(W.bob*4.2)*.012*(W.v>0?1:0),-W.y);const cp=Math.cos(W.pitch);cam.lookAt(W.x+Math.cos(W.yaw)*cp*10,cam.position.y+Math.sin(W.pitch)*10,-(W.y+Math.sin(W.yaw)*cp*10));
   paving(W.x,W.y,sync);dress(W.x,W.y);lampUniform(W.x+Math.cos(W.yaw)*14,W.y+Math.sin(W.yaw)*14);shadow(W.x+Math.cos(W.yaw)*32,-(W.y+Math.sin(W.yaw)*32),68,W.z);label();mini()}
 let lt=0;function label(){const n=performance.now();if(n-lt<300)return;lt=n;const e=edgeNear(W.x,W.y,e=>e.n>=0&&e.c!==1,60),a=e&&e.d<18?D.NAMES[e.e.n]:'Unnamed street';if($('st').textContent!==a)$('st').textContent=a;const d=['east','north-east','north','north-west','west','south-west','south','south-east'][((Math.round(W.yaw/(Math.PI/4))%8)+8)%8],h=hoodAt(W.x,W.y),s=`${h?'Near '+h+', f':'F'}acing ${d}`;if($('hd').textContent!==s)$('hd').textContent=s}

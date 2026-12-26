@@ -6,7 +6,7 @@ Made after [Open Cambridge](https://github.com/burhanazeem/open-cambridge), and 
 
 ## What it does
 
-- **Walk.** Drag to look, tap the ground to walk there, or use W A S D and the arrow keys. Stop and the turn buttons act the moment you press them.
+- **Walk.** Drag to look. Hold the stick, the arrows or W A S D to move, and let go to stop. Or tap the ground to walk there; any touch stops you.
 - **Shady routes.** Pick two points and an hour. It compares the shortest walk with the shadiest one, using building and tree shadows.
 - **10-minute walk.** See what is within ten minutes of any point, or colour the whole city by walking time to the nearest pharmacy, school, grocery and so on.
 - **Since 2022.** Slide between satellite images from August 2022 and August 2026, see the city on 12 February 2023, six days after the first earthquakes, and see where the ground measurably changed.
