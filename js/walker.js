@@ -5,7 +5,9 @@ import * as T from 'three';
 import {$,D,H,clamp,lerp,wrap,at,edgesIn,edgeNear,project,walkable,blocked,nodes,edges,hoodAt,near} from './core.js';
 import {scene,cam,S,shadow,U} from './look.js';
 import {dress,paving,reset,lampUniform,onRoad,life} from './street.js';
-export const W={x:0,y:0,yaw:0,pitch:.02,v:0,go:false,goal:null,route:null,ri:0,bob:0,joy:null,pad:{f:0,t:0},look:0};
+export const W={x:0,y:0,yaw:0,pitch:.02,v:0,go:false,goal:null,route:null,ri:0,bob:0,joy:null,pad:{f:0,t:0},look:0,gear:0};
+// walk, run, cycle: metres per second on open ground
+export const PACE=[3.6,9,19];const pace=()=>PACE[W.gear];
 export const keys=new Set();
 export const moving=()=>W.v>0||!!W.goal||W.go;
 export function stop(){W.go=false;W.goal=null;W.v=0;ring.visible=false;W.onstop?.();S.redraw()}
@@ -23,14 +25,14 @@ export function face(x,y){W.yaw=Math.atan2(y-W.y,x-W.x)}
 export function update(dt){
   const k=n=>keys.has(n),J=W.joy,tl=(k('ArrowLeft')||k('q')?1:0)-(k('ArrowRight')||k('e')?1:0)+W.pad.t;
   if(tl)W.yaw+=tl*dt*1.5;let jt=0;if(J){jt=-Math.sign(J[0])*Math.max(0,Math.abs(J[0])-.22)**1.4*2.3;W.yaw+=jt*dt}
-  let f=(k('ArrowUp')||k('w')?1:0)-(k('ArrowDown')||k('s')?1:0)+W.pad.f,s=(k('d')?1:0)-(k('a')?1:0),sp=k('Shift')?8:3.2;
-  if(J){const y=-J[1];if(Math.abs(y)>.2){f=Math.sign(y);sp=1.4+4.2*(Math.abs(y)-.2)}}
+  let f=(k('ArrowUp')||k('w')?1:0)-(k('ArrowDown')||k('s')?1:0)+W.pad.f,s=(k('d')?1:0)-(k('a')?1:0),sp=k('Shift')?PACE[Math.min(2,W.gear+1)]:pace();
+  if(J){const y=-J[1];if(Math.abs(y)>.2){f=Math.sign(y);const a=(Math.abs(y)-.2)/.8;sp=1.2+(pace()*1.3-1.2)*a}}
   let gx=0,gy=0;const c=Math.cos(W.yaw),n=Math.sin(W.yaw);
   if(f||s){if(W.goal||W.go)stop();const l=Math.max(1,Math.hypot(f,s));gx=(c*f+n*s)/l;gy=(n*f-c*s)/l}
-  else if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);if(d<.35)stop();else{gx=(W.goal[0]-W.x)/d;gy=(W.goal[1]-W.y)/d;sp=Math.min(6,2.6+d*.12)}}
-  else if(W.go&&W.route){const R=W.route;while(W.ri<R.length-1&&Math.hypot(R[W.ri][0]-W.x,R[W.ri][1]-W.y)<3)W.ri++;const t=R[W.ri],d=Math.hypot(t[0]-W.x,t[1]-W.y);if(W.ri===R.length-1&&d<4){W.route=null;W.arrived=true;stop()}else{gx=(t[0]-W.x)/d;gy=(t[1]-W.y)/d;sp=W.fast?9:3.2;W.look-=dt;const q=R[Math.min(W.ri+1,R.length-1)];if(W.look<0)W.yaw+=wrap(Math.atan2(q[1]-W.y,q[0]-W.x)-W.yaw)*Math.min(1,dt*2.2)}}
-  const on=gx||gy;W.v=on?lerp(W.v,sp,Math.min(1,dt*10)):0;
-  if(on){let ok;if(W.go){W.x+=gx*W.v*dt;W.y+=gy*W.v*dt;ok=true}else ok=move(gx*W.v*dt,gy*W.v*dt);if(ok)W.bob+=W.v*dt;else if(W.goal)stop();
+  else if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);if(d<.35)stop();else{gx=(W.goal[0]-W.x)/d;gy=(W.goal[1]-W.y)/d;sp=Math.min(W.gear?pace():6,2.6+d*(W.gear?.9:.12))}}
+  else if(W.go&&W.route){const R=W.route;while(W.ri<R.length-1&&Math.hypot(R[W.ri][0]-W.x,R[W.ri][1]-W.y)<Math.max(3,W.v*.35))W.ri++;const t=R[W.ri],d=Math.hypot(t[0]-W.x,t[1]-W.y);if(W.ri===R.length-1&&d<4){W.route=null;W.arrived=true;stop()}else{gx=(t[0]-W.x)/d;gy=(t[1]-W.y)/d;sp=pace();W.look-=dt;const q=R[Math.min(W.ri+1,R.length-1)];if(W.look<0)W.yaw+=wrap(Math.atan2(q[1]-W.y,q[0]-W.x)-W.yaw)*Math.min(1,dt*(2.2+W.gear*1.6))}}
+  const on=gx||gy;W.v=on?lerp(W.v,sp,Math.min(1,dt*(W.gear===2?4:10))):0;
+  if(on){let ok;if(W.go){W.x+=gx*W.v*dt;W.y+=gy*W.v*dt;ok=true}else{const n=Math.max(1,Math.ceil(W.v*dt/.6));ok=false;for(let i=0;i<n;i++){if(!move(gx*W.v*dt/n,gy*W.v*dt/n))break;ok=true;if(W.goal&&Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y)<.35)break}}if(ok)W.bob+=W.v*dt;else if(W.goal)stop();
     if(W.goal){const d=Math.hypot(W.goal[0]-W.x,W.goal[1]-W.y);W.best=Math.min(W.best??1e9,d);W.lag=d>W.best+.01?(W.lag||0)+dt:0;if(W.lag>.8)stop()}}
   if(!W.goal){W.best=1e9;W.lag=0}
   return!!(on||tl||jt)}
