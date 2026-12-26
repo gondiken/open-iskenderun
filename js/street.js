@@ -110,6 +110,7 @@ function plate(n){let m=plateT.get(n);if(m)return m;const v=document.createEleme
 const PG=new T.PlaneGeometry(1,1),flatS=[];let wires=null;const wireM=new T.LineBasicMaterial({color:0x23272b});
 // ---------- dressing the block
 let at0=null;const lamps=[];const seaAve=n=>/^Atatürk (Bulvarı|Caddesi)$/.test(n||'');
+export const clearSpot=[1e9,1e9]; // keep bins away from where walks begin
 export function reset(){at0=null}
 export function dress(x,y){
   if(at0&&Math.hypot(x-at0[0],y-at0[1])<24)return;at0=[x,y];for(const m of flatS)G.near.remove(m);flatS.length=0;lamps.length=0;if(signT.size>220){for(const m of signT.values()){m.map.dispose();m.dispose()}signT.clear()}
@@ -136,7 +137,7 @@ export function dress(x,y){
     if(main)for(let s=7,i=e.id;s<e.L-4;s+=27,i++){const sd=i%2?1:-1,p=spot(s,sd*(e.w/2+.55));if(!ok(p))continue;const z=H(p[0],p[1])+.15,t=p[2]+(sd>0?0:Math.PI);put(ave?'lamp2':'lamp',p[0],p[1],z,t);lamps.push([p[0]+Math.sin(p[2])*sd*1.7,z+(ave?8.8:7),-(p[1]-Math.cos(p[2])*sd*1.7),2.6])}
     else if(e.c<=6)for(let s=5+(e.id%7);s<e.L-3;s+=31){const p=spot(s,e.w/2+.45);if(!ok(p)){prev=null;continue}const z=H(p[0],p[1])+.1;put('pole',p[0],p[1],z,p[2]+Math.PI/2);lamps.push([p[0],z+6.4,-p[1],1.7]);if(prev)for(const k of[-.65,-.2,.25,.65]){let l;for(let i=0;i<=8;i++){const u=i/8,c=[lerp(prev[0],p[0],u)-Math.sin(p[2])*k,lerp(prev[2],z,u)+8.15-2.4*u*(1-u),-(lerp(prev[1],p[1],u)+Math.cos(p[2])*k)];if(l)W.push(...l,...c);l=c}}prev=[p[0],p[1],z];const b=nearestB(p[0]+9*Math.sin(p[2])*(1),p[1]-9*Math.cos(p[2]));if(b&&r()<.8)W.push(p[0],z+8,-p[1],b.x*.4+p[0]*.6,b.b+Math.min(b.h,6)+.4,-(b.y*.4+p[1]*.6))}
     if(main)for(let s=16;s<e.L-10;s+=19){const sd=r()<.5?1:-1,p=spot(s+r()*6,sd*(e.w/2+.6)),k=r();if(ok(p)){const z=H(p[0],p[1])+.16;if(k<.25)put('bench',p[0],p[1],z,p[2]+(sd>0?0:Math.PI));else if(k<.45)put('cab',p[0],p[1],z,p[2]);else if(k<.6)for(let i=0;i<4;i++)put('bollard',p[0]+Math.cos(p[2])*i*1.4,p[1]+Math.sin(p[2])*i*1.4,z,0)}}
-    else if(e.c>4&&r()<.4&&e.L>30){const p=spot(e.L*.4,-(e.w/2-.6));if(Math.hypot(p[0]-x,p[1]-y)<R)put('bin',p[0],p[1],H(p[0],p[1])+.03,p[2])}
+    else if(e.c>4&&r()<.4&&e.L>30){const p=spot(e.L*.4,-(e.w/2-.6));if(Math.hypot(p[0]-x,p[1]-y)<R&&Math.hypot(p[0]-clearSpot[0],p[1]-clearSpot[1])>16)put('bin',p[0],p[1],H(p[0],p[1])+.03,p[2])}
     if(r()<.12){const p=spot(e.L*.6,e.w/2+.8);if(ok(p)&&Math.hypot(p[0]-x,p[1]-y)<60)put('cat',p[0],p[1],H(p[0],p[1])+.16,r()*6)}
     if(e.w>=5&&!ave)for(let s=11;s<e.L-12;s+=5.9){const k=r(),v=r(),j=(r()-.5)*.25;if(k>.5)continue;const sd=k<.33?1:-1,p=spot(s,sd*(e.w/2-1.02)+j);if(Math.hypot(p[0]-x,p[1]-y)>(small?55:85)||blocked(p[0],p[1]))continue;CARS[Math.floor(v*(CARS.length-1))].m.push(X4(tr(p[0],H(p[0],p[1])+.04,-p[1]),ry(p[2]-Math.PI/2+(sd>0?Math.PI:0)),sc(FT,FT,FT)))}}
   for(const c of CARS){const n=c.m.length;if(!c.im)G.near.add(c.im=new T.InstancedMesh(c.g,CM,90)),c.im.castShadow=c.im.receiveShadow=true,c.im.frustumCulled=false;c.m.slice(0,90).forEach((m,i)=>c.im.setMatrixAt(i,m));c.im.count=Math.min(90,n);c.im.instanceMatrix.needsUpdate=true;c.m=[]}

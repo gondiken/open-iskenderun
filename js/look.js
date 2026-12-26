@@ -10,7 +10,7 @@ export const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,10,60000);scen
 export const sun=new T.DirectionalLight(0xffffff,3),hemi=new T.HemisphereLight(0xffffff,0xb09070,1.6);
 sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.bias=-.0004;scene.add(sun,sun.target,hemi);
 export const sdir=new T.Vector3(0,1,0),NL=10;
-export const U={uNight:{value:0},uMode:{value:0},uSplit:{value:.5},uRes:{value:1},uTime:{value:0},s22:{value:null},s26:{value:null},uChg:{value:null},uSea:{value:null},pvBed:{value:null},uSun:{value:sdir},uSunC:{value:new T.Color()},uWarm:{value:new T.Color(1,1,1)},uCool:{value:new T.Color(1,1,1)},uHigh:{value:new T.Color()},uLow:{value:new T.Color()},ocDay:{value:1},ocGlow:{value:.2},uLamp:{value:Array.from({length:NL},()=>new T.Vector4(0,-999,0,0))},uRoll:{value:0},uWalk:{value:new T.Vector3(0,0,-1)},uNear:{value:new T.Vector4(1,1,-1,-1)}};
+export const U={uNight:{value:0},uMode:{value:0},uSplit:{value:.5},uRes:{value:1},uTime:{value:0},s22:{value:null},s26:{value:null},uChg:{value:null},uGrow:{value:null},uYear:{value:21},uSea:{value:null},pvBed:{value:null},uSun:{value:sdir},uSunC:{value:new T.Color()},uWarm:{value:new T.Color(1,1,1)},uCool:{value:new T.Color(1,1,1)},uHigh:{value:new T.Color()},uLow:{value:new T.Color()},ocDay:{value:1},ocGlow:{value:.2},uLamp:{value:Array.from({length:NL},()=>new T.Vector4(0,-999,0,0))},uRoll:{value:0},uWalk:{value:new T.Vector3(0,0,-1)},uNear:{value:new T.Vector4(1,1,-1,-1)}};
 export const NOISE=`float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 vec3 C(float r,float g,float b){return pow(vec3(r,g,b)/255.,vec3(2.2));}\n`;
@@ -24,7 +24,7 @@ export function mat(opt,{vHead='',v='',fHead='',col='',end='',rooms=false,gloss=
         q=instanceMatrix*q;n=mat3(instanceMatrix)*n;
       #endif
       vWP=(modelMatrix*q).xyz;vWN=normalize(mat3(modelMatrix)*n);}`);
-    s.fragmentShader=`varying vec3 vWP;varying vec3 vWN;uniform float uNight,uMode,uSplit,uRes,uTime;uniform vec3 uSun,uSunC,uWarm,uCool,uHigh,uLow;uniform vec4 uLamp[${NL}];uniform vec4 uNear;uniform sampler2D pvBed,s22,s26,uChg,uSea;\n`+NOISE+(rooms||gloss?streetSkyGLSL:'')+(rooms?''+roomGLSL:fHead.includes('pvBed')?'':'')+fHead+'\n'+s.fragmentShader
+    s.fragmentShader=`varying vec3 vWP;varying vec3 vWN;uniform float uNight,uMode,uSplit,uRes,uTime;uniform vec3 uSun,uSunC,uWarm,uCool,uHigh,uLow;uniform vec4 uLamp[${NL}];uniform vec4 uNear;uniform sampler2D pvBed,s22,s26,uChg,uSea,uGrow;uniform float uYear;\n`+NOISE+(rooms||gloss?streetSkyGLSL:'')+(rooms?''+roomGLSL:fHead.includes('pvBed')?'':'')+fHead+'\n'+s.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\nvec3 glow=vec3(0.),over=vec3(0.);float overA=0.,sunK=1.;\n'+col)
       .replace('#include <opaque_fragment>',`
       vec3 lampy=vec3(0.);if(uNight>.02)for(int i=0;i<${NL};i++){vec3 q=uLamp[i].xyz-vWP;float d2=dot(q,q);lampy+=uLamp[i].w*max(.12,dot(normalize(q),normalize(vWN)*(gl_FrontFacing?1.:-1.)))/(1.+d2*.045);}

@@ -7,9 +7,11 @@ Made after [Open Cambridge](https://github.com/burhanazeem/open-cambridge), and 
 ## What it does
 
 - **Walk.** Drag to look. Hold the stick, the arrows or W A S D to move, and let go to stop. Or tap the ground to walk there; any touch stops you.
+- **Stories.** Thirty sourced stories pinned where they happened, the origins of about 60 street names, 287 earthquakes since 1915 and the city in numbers. They also appear as you walk past.
+- **Check a home.** Pick a building to see hours of sun on each side, from which floor the sea is visible, and how far things are on foot.
 - **Shady routes.** Pick two points and an hour. It compares the shortest walk with the shadiest one, using building and tree shadows.
 - **10-minute walk.** See what is within ten minutes of any point, or colour the whole city by walking time to the nearest pharmacy, school, grocery and so on.
-- **Since 2022.** Slide between satellite images from August 2022 and August 2026, see the city on 12 February 2023, six days after the first earthquakes, and see where the ground measurably changed.
+- **Since 2022.** Slide between satellite images from August 2022 and August 2026, see the city on 12 February 2023, six days after the first earthquakes, see where the ground measurably changed, and play ten years of new building.
 - **Fix the map.** Count a building's floors and send a correction.
 
 ## Run it
@@ -26,6 +28,8 @@ For GitHub Pages: Settings → Pages → Deploy from a branch → `main`, `/ (ro
 - Only 17 shadow heights could be checked against a recorded one. Half were within 1.9 m, and 10 were within one floor.
 - Estimates tend to run low. Against the buildings with a recorded height, half were off by more than 3.4 m.
 - Most outlines were last edited between February and May 2023. The model can show buildings that have since collapsed or been demolished. **It says nothing about whether a particular building survived.**
+- **Stories and street names** were gathered by an AI from search summaries of the linked sources, not the full texts. Check a source before quoting it.
+- **Check a home** depends on the same heights, so treat its sun hours and sea views as estimates.
 - Service listings are incomplete. A gap on the walking-time map can be a missing listing.
 - Facades, balconies, rooms, vehicles, people and street furniture are illustration.
 
@@ -53,6 +57,8 @@ The scripts in `pipeline/` were run step by step during development. They need t
 - **Buildings, streets, land use, places:** [Overture Maps](https://overturemaps.org) release 2026-12-16, including © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and Microsoft building footprints. The derived files in `data/` (`buildings`, `roads`, `streets`, `names`, `extras`, `services`) are under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 - **12 February 2023 image (`data/aerial/`), roof colours and shadow heights:** [Maxar Open Data Program](https://www.maxar.com/open-data), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). **Non-commercial use only.**
 - **2022 and 2026 images, change map:** contains modified Copernicus Sentinel data 2022 and 2026.
+- **New building 2016–2026:** [WSF Tracker](https://source.coop/mindearth/wsf), DLR and MindEarth (CC BY 4.0).
+- **Earthquakes:** [USGS ComCat](https://doi.org/10.5066/F7MS3QZH) (public domain). Fifteen early events come from the ISC-GEM catalogue.
 - **Trees:** Meta and World Resources Institute canopy height map (CC BY 4.0).
 - **Ground cover:** © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (CC BY 4.0).
 - **Elevation:** [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/).

@@ -14,6 +14,7 @@ export async function land(){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('uv',new T.BufferAttribute(uv,2));geo.setIndex(new T.BufferAttribute(ix,1));geo.computeVertexNormals();
   const m=mat({map:g,polygonOffset:true,polygonOffsetFactor:.5,polygonOffsetUnits:4},{col:
    `if(uMode>2.5&&uMode<3.5){diffuseColor.rgb=(gl_FragCoord.x/uRes<uSplit?texture2D(s22,vMapUv):texture2D(s26,vMapUv)).rgb;}
+    else if(uMode>6.5){vec3 c=texture2D(s26,vMapUv).rgb;float k=floor(texture2D(uGrow,vMapUv).r*255./12.+.5);vec3 b=vec3(dot(c,vec3(.33)))*.42+.03;if(k>.5&&k<1.5)b=mix(b,C(150.,158.,172.),.62);else if(k>1.5&&k<=uYear+.01){b=k<14.5?C(255.,196.,84.):C(240.,80.,47.);if(k>uYear-1.)b=mix(b,vec3(1.),.45);}diffuseColor.rgb=b;}
     else if(uMode>4.5){vec3 c=texture2D(s26,vMapUv).rgb;vec4 k=texture2D(uChg,vMapUv);diffuseColor.rgb=mix(vec3(dot(c,vec3(.33)))*.8+.1*c,pow(k.rgb/max(k.a,.01),vec3(1.))*1.1,step(.4,k.a)*.86);}
     else{if(texture2D(uSea,vMapUv).r>.5)discard;float px=fwidth(vWP.x)+fwidth(vWP.z),d=1.-smoothstep(.05,.6,px);vec3 c=diffuseColor.rgb;float grass=smoothstep(.0,.05,c.g-max(c.r,c.b*1.15));
      vec4 a=texture2D(pvBed,vWP.xz*.41),b=texture2D(pvBed,vWP.xz*.045),e=texture2D(pvBed,vWP.xz*.007);
