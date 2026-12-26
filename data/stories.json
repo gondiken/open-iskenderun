@@ -950,5 +950,260 @@
 ]
 ],
 "z": 1
+},
+{
+"t": "The headsman who lost a head",
+"y": 1675,
+"e": "legend",
+"d": "A navy chaplain, Henry Teonge, heard this from the headsman himself. A governor here began a fort so strong that the Sultan feared a rebellion and sent for his head, and four others. On the road one of the five went missing. The headsman, afraid for his own, killed a passing stranger with a fine black beard and put his head in the set. Nobody noticed.",
+"p": "Anıt Meydanı",
+"x": -60,
+"n": 215,
+"a": true,
+"s": [
+[
+"The Diary of Henry Teonge, 1675–1679",
+"https://archive.org/details/diaryhenryteong01kniggoog"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "Three candles for a fever",
+"y": 1675,
+"e": "legend",
+"d": "South of the town stood a ruined chapel of St George, one bare wall beside an old fig tree. Greeks who were dangerously ill went there, stuck three lit candles between the stones and prayed until they burned out. Then, people said, they walked home cured. A consul’s clerk swore it had ended his fever three times. The cracks were stuffed with silk and locks of hair left as thanks.",
+"p": "Aziz Corc Şapeli",
+"x": 190,
+"n": -2250,
+"a": true,
+"s": [
+[
+"The Diary of Henry Teonge, 1675–1679",
+"https://archive.org/details/diaryhenryteong01kniggoog"
+]
+],
+"z": 1,
+"k": "legend"
+},
+{
+"t": "The secret under a pigeon’s wing",
+"y": null,
+"e": "legend",
+"d": "Merchants sent news from this port to Aleppo by pigeon. One bird was killed on the way, and its letter reached a rival instead. It said the price of oak galls, used for ink and dye, had shot up in Europe. He quietly bought every gall he could find and made a fortune. The quarrel was so bitter, the story goes, that the merchants agreed to give up pigeons altogether.",
+"p": "Anıt Meydanı",
+"x": 95,
+"n": 195,
+"a": true,
+"s": [
+[
+"The Diary of Henry Teonge, 1675–1679",
+"https://archive.org/details/diaryhenryteong01kniggoog"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "The most expensive match",
+"y": 1675,
+"e": "legend",
+"d": "On 23 October 1675 an English boat crew fired a musket near the shore, only to light a match, they said. The ball passed close to three Turks, who told the governor they had been attacked and robbed. A crowd ran to the consul’s gates. The ship’s chaplain calls the robbery pure invention. It still cost the Aleppo merchants 300 dollars. We only have the English side.",
+"p": "İskenderun sahili",
+"x": 30,
+"n": 395,
+"a": true,
+"s": [
+[
+"The Diary of Henry Teonge, 1675–1679",
+"https://archive.org/details/diaryhenryteong01kniggoog"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "The pirate’s polite letter",
+"y": 1800,
+"e": "empire",
+"d": "Küçük Ali Oğlu ruled the road at Payas and robbed whoever passed. In 1800 a French ship mistook Payas for İskenderun. He gave the captain a feast while his men emptied the hold. When his friend the Dutch consul protested, he wrote back that he was broke and in disgrace, and then heaven sent him a loaded ship. “Say, would you in my place lay hold of it or not?”",
+"p": "Payas yolu",
+"x": 3930,
+"n": 6350,
+"a": true,
+"s": [
+[
+"W. B. Barker, Lares and Penates, 1853",
+"https://archive.org/details/cu31924028605487"
+]
+],
+"z": 1
+},
+{
+"t": "The prison that cured gout",
+"y": 1801,
+"e": "legend",
+"d": "The next year the same bandit locked up that friend, John Masseyk, the Dutch consul in Aleppo. He sent kind messages to the cell and said it was only that his coffers were empty. A passing caravan was made to buy the consul for 17,500 piastres. Masseyk used to say that prison food had cured his gout, and that Küçük Ali was a better doctor than friend.",
+"p": "Payas yolu",
+"x": 3900,
+"n": 6080,
+"a": true,
+"s": [
+[
+"W. B. Barker, Lares and Penates, 1853",
+"https://archive.org/details/cu31924028605487"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "Two generals slip away",
+"y": null,
+"e": "legend",
+"d": "In 401 BC a Greek army hired by Prince Cyrus stopped for a week at Myriandus, a port somewhere near here that has never been firmly located. Two of its generals loaded their valuables on a ship and vanished. Most people blamed jealousy. A rumour spread that warships were after them, and the camp split between hoping they were caught and pitying them. Cyrus let them go.",
+"p": "Myriandus",
+"x": -620,
+"n": 900,
+"a": true,
+"s": [
+[
+"Xenophon, Anabasis",
+"https://www.gutenberg.org/ebooks/1170"
+],
+[
+"W. B. Barker, Lares and Penates, 1853",
+"https://archive.org/details/cu31924028605487"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "Never fight a man called Ali",
+"y": null,
+"e": "legend",
+"d": "Another telling of the split mountain begins with a mother’s warning. Merhap could beat anyone in the world, she told him, but he must never fight a man named Ali. The devil whispered that the world is full of Alis, so which one could she mean? Merhap believed him, raised his sword at the wrong Ali, and his arm stopped in the air.",
+"p": "Yarıkkaya",
+"x": 5420,
+"n": 1080,
+"a": true,
+"s": [
+[
+"Kemal Düz, İzEdebiyat",
+"https://www.izedebiyat.com/yapit/yarikkaya_efsanesi"
+]
+],
+"z": 1,
+"k": "legend"
+},
+{
+"t": "Four hundred ships of sand for a sore back",
+"y": null,
+"e": "legend",
+"d": "On her way to meet Antony, Cleopatra is said to have stopped at Arsuz with sciatica. Antony searched for the best place to heal her and found it at Gülcihan. Four hundred ships brought sand, roses were planted everywhere, and she recovered. The place, people say, is named after those roses. Arsuz lies beyond this map, so the pin is at its edge.",
+"p": "Gülcihan, Arsuz",
+"x": -6750,
+"n": -3600,
+"a": true,
+"s": [
+[
+"Arsuz Gazetesi",
+"https://www.arsuzhaber.com/arsuz-rhosus-tarihi-2/137/"
+]
+],
+"z": 1,
+"k": "legend"
+},
+{
+"t": "The pool that dried up",
+"y": null,
+"e": "legend",
+"d": "Mary, mother of Jesus, is said to have bathed in a mountain pool near Hacıahmetli, above Arsuz. The pool dried up, the story goes, after a sinful woman bathed there too. Christians still visit the place every August. It lies beyond this map, so the pin is at its edge.",
+"p": "Hacıahmetli, Arsuz",
+"x": -6500,
+"n": -4050,
+"a": true,
+"s": [
+[
+"Arsuz Gazetesi",
+"https://www.arsuzhaber.com/arsuz-rhosus-tarihi-2/137/"
+]
+],
+"z": 1,
+"k": "legend"
+},
+{
+"t": "The mountain called Crocodile",
+"y": null,
+"e": "legend",
+"d": "The Roman writer Pliny listed a Mount Crocodile on this coast. In 1853 the traveller William Barker’s book placed it at the cliff above the old Syrian Gates, north of the town, and linked the name to an ancient crocodile cult. It is a scholar’s guess built on the sound of a river’s name. No crocodile is on record.",
+"p": "Sarıseki",
+"x": 3950,
+"n": 6750,
+"a": true,
+"s": [
+[
+"W. B. Barker, Lares and Penates, 1853",
+"https://archive.org/details/cu31924028605487"
+]
+],
+"z": 1,
+"k": "legend"
+},
+{
+"t": "Whose idea was it, Lawrence?",
+"y": 1915,
+"e": "legend",
+"d": "Britain nearly landed an army here instead of at Gallipoli. A young intelligence officer in Cairo, T. E. Lawrence, pushed hard for it and sometimes claimed that he had thought of it. A historian of the region points out that others had been discussing it for months before he arrived. France did not want British troops here, and the plan faded.",
+"p": "İskenderun Limanı",
+"x": 960,
+"n": 330,
+"a": true,
+"s": [
+[
+"MEI Editor’s Blog",
+"https://mideasti.blogspot.com/2015/01/january-1915-alexandretta-landing-idea.html"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "The recruit and the bottle of rakı",
+"y": 1964,
+"e": "legend",
+"d": "The comedian Müjdat Gezen did his military service here. He writes that on his first night, homesick and freshly shaved, he was called in by a sergeant. “You are still a civilian,” the man said. “Go into town, buy a bottle of rakı and let’s celebrate.” They talked until late. The local writer who retells it, a former sergeant himself, finds this sergeant hard to believe.",
+"p": "Deniz Er Eğitim Alayı",
+"x": -900,
+"n": 640,
+"a": true,
+"s": [
+[
+"Kemal Düz, İzEdebiyat",
+"https://www.izedebiyat.com/yapit/anilarda_iskenderun_cem_erman_ve_hikayet_i_zeki_muren"
+]
+],
+"z": 1,
+"k": "gossip"
+},
+{
+"t": "“My Tony Curtis is here too”",
+"y": 1971,
+"e": "legend",
+"d": "Süleyman from İskenderun went to Istanbul and became the film actor Cem Erman. He says the singer Zeki Müren once came down the stairs at home as if walking on stage, opened his arms and cried, “My Tony Curtis is here too!” After dinner Erman shyly started a song. Müren took it over and sang on, six songs with no music at all.",
+"p": "Kanatlı Caddesi",
+"x": -330,
+"n": -90,
+"a": true,
+"s": [
+[
+"Kemal Düz, İzEdebiyat",
+"https://www.izedebiyat.com/yapit/anilarda_iskenderun_cem_erman_ve_hikayet_i_zeki_muren"
+]
+],
+"z": 1,
+"k": "gossip"
 }
 ]

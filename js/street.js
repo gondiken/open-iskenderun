@@ -78,6 +78,9 @@ mk('lamp2',s=>{const c='#e9ebec';cyl(s,0,0,0,.17,.7,'#c7cbce');cyl(s,0,.7,0,.085
 mk('pole',s=>{const c='#a79f92';cyl(s,0,0,0,.14,8.6,c);bx(s,0,7.9,0,1.5,.1,.1,'#6b6f72');for(const k of[-.65,-.2,.25,.65])cyl(s,k,8,0,.04,.16,'#d9dcd8')});
 mk('bin',s=>{const c='#3f6b55';bx(s,0,.18,0,1.35,.95,.9,c);s.add(BOX,X4(tr(0,1.2,0),sc(1.4,.12,.96)),'#2e5141');for(const[x,z]of[[-.5,-.35],[.5,-.35],[-.5,.35],[.5,.35]])s.add(CYL,X4(tr(x,.1,z),rz(1.57),sc(.1,.08,.1)),'#222');bx(s,0,.7,.47,1,.06,.05,'#2e5141')});
 mk('bench',s=>{for(const z of[-.16,0,.16])bx(s,0,.44,z,1.8,.045,.13,'#9a6a42');for(const y of[.62,.8])bx(s,0,y,-.27,1.8,.13,.045,'#9a6a42');for(const k of[-.7,.7]){bx(s,k,0,0,.06,.44,.44,'#3a4046');bx(s,k,.44,-.3,.06,.5,.05,'#3a4046')}});
+mk('lampP',s=>{const c='#2f3a40';cyl(s,0,0,0,.11,.35,c);cyl(s,0,.35,0,.05,3.5,c);bx(s,0,3.78,0,.34,.05,.34,c);s.add(new T.IcosahedronGeometry(1,1),X4(tr(0,4.05,0),sc(.17,.2,.17)),'#fff1cc');cyl(s,0,4.24,0,.12,.06,c)});
+mk('rail',s=>{const c='#e8ebec';for(const y of[.5,1])bx(s,0,y,0,3,.045,.05,c);for(const k of[-1.45,-.48,.48,1.45])cyl(s,k,0,0,.03,1.03,c)});
+mk('bush',s=>{leaf(s,0,.12,0,.55,'#5d8f3e',10,5);leaf(s,.1,.3,.05,.34,'#7fae55',6,8)});
 mk('bollard',s=>{cyl(s,0,0,0,.07,.85,'#3a4046');s.add(DOME,X4(tr(0,.85,0),sc(.085,.07,.085)),'#c9a24a')});
 mk('cab',s=>{bx(s,0,.1,0,.9,1.25,.42,'#b9bdb6');bx(s,0,0,0,1,.1,.5,'#8b8f8c');bx(s,0,.2,.215,.015,1.05,.01,'#7d827c')});
 mk('plate',s=>{cyl(s,0,0,0,.035,2.9,'#8f9599')});
@@ -113,6 +116,7 @@ let at0=null;const lamps=[];const seaAve=n=>/^Atatürk (Bulvarı|Caddesi)$/.test
 export const clearSpot=[1e9,1e9]; // keep bins away from where walks begin
 export function reset(){at0=null}
 export function dress(x,y){
+  grass(x,y);
   if(at0&&Math.hypot(x-at0[0],y-at0[1])<24)return;at0=[x,y];for(const m of flatS)G.near.remove(m);flatS.length=0;lamps.length=0;if(signT.size>220){for(const m of signT.values()){m.map.dispose();m.dispose()}signT.clear()}
   const put=(n,px,py,z,t,w=1,c,h=1,d=1)=>add(n,X4(tr(px,z,-py),ry(t),sc(w,h,d)),c),R=small?95:135;
   near(x,y,R+40,o=>{const D0=Math.max(0,Math.hypot(o.x-x,o.y-y)-o.R);if(D0>R||o.ty===4||o.ty===5)return;const r=rnd(o.i+3),top=o.b+o.h,hip=hipped(o),close=D0<75;const cw=['#dfd3b8','#eeeade','#dcbd94','#cf9f84','#d6ccc2','#e0ca8e','#b9c5c7','#c38c74','#cdc1ae','#e8e4da','#c0b49f','#d8c6b4','#adb7a5','#dcd4c6'][o.sd%14];const g0=o.rings[0];
@@ -140,19 +144,39 @@ export function dress(x,y){
     else if(e.c>4&&r()<.4&&e.L>30){const p=spot(e.L*.4,-(e.w/2-.6));if(Math.hypot(p[0]-x,p[1]-y)<R&&Math.hypot(p[0]-clearSpot[0],p[1]-clearSpot[1])>16)put('bin',p[0],p[1],H(p[0],p[1])+.03,p[2])}
     if(r()<.12){const p=spot(e.L*.6,e.w/2+.8);if(ok(p)&&Math.hypot(p[0]-x,p[1]-y)<60)put('cat',p[0],p[1],H(p[0],p[1])+.16,r()*6)}
     if(e.w>=5&&!ave)for(let s=11;s<e.L-12;s+=5.9){const k=r(),v=r(),j=(r()-.5)*.25;if(k>.5)continue;const sd=k<.33?1:-1,p=spot(s,sd*(e.w/2-1.02)+j);if(Math.hypot(p[0]-x,p[1]-y)>(small?55:85)||blocked(p[0],p[1]))continue;CARS[Math.floor(v*(CARS.length-1))].m.push(X4(tr(p[0],H(p[0],p[1])+.04,-p[1]),ry(p[2]-Math.PI/2+(sd>0?Math.PI:0)),sc(FT,FT,FT)))}}
+  // the seafront: lamps, benches, palms and planting along the paths near the water, and a railing where a path runs beside it
+  const palms=[];for(const e of E){if(e.c<10||!walkable(e)||e.L<8)continue;const r=rnd(e.id+77);for(let s=3+r()*6,i=0;s<e.L-2;s+=8,i++){const q=at(e,s);if(Math.hypot(q[0]-x,q[1]-y)>R)continue;let sea=0;for(let k=0;k<8&&!sea;k++)for(const d of[25,60,95])if(D.wet(q[0]+Math.cos(k*.785)*d,q[1]+Math.sin(k*.785)*d))sea=1;if(!sea)continue;
+      const sd=i%2?1:-1,o=e.w/2,p=k=>[q[0]-q[3]*k*sd,q[1]+q[2]*k*sd],t=Math.atan2(q[3],q[2])+(sd>0?0:Math.PI),ok=a=>!blocked(...a)&&!D.wet(...a)&&!onRoad(a[0],a[1],.6)&&!pathAt(E,a,.15);
+      if(i%3===0){const a=p(o+.4);if(ok(a)){const z=H(...a)+.03;put('lampP',...a,z,t);lamps.push([a[0],z+4,-a[1],1.6])}}else if(i%3===1){const a=p(o+.7);if(ok(a))put('bench',...a,H(...a)+.03,t)}
+      const b=p(o+2.6+r()*1.5);if(r()<.55&&ok(b))palms.push(b);for(let k=0;k<3;k++){const c=p(o+1.6+r()*7);if(r()<.6&&ok(c)&&Math.hypot(c[0]-x,c[1]-y)<70)put('bush',...c,H(...c)-.05,r()*6,.7+r()*.8,undefined,.7+r()*.6,.7+r()*.8)}}
+    for(let s=1.5;s<e.L-1;s+=3){const q=at(e,s);if(Math.hypot(q[0]-x,q[1]-y)>70)continue;for(const sd of[1,-1]){const k=e.w/2+.35,a=[q[0]-q[3]*k*sd,q[1]+q[2]*k*sd],w=[q[0]-q[3]*(k+7)*sd,q[1]+q[2]*(k+7)*sd];if(D.wet(...w)&&!pathAt(E,a,.1)&&!onRoad(a[0],a[1],.3))put('rail',...a,H(...a)+.03,Math.atan2(q[3],q[2]))}}}
   for(const c of CARS){const n=c.m.length;if(!c.im)G.near.add(c.im=new T.InstancedMesh(c.g,CM,90)),c.im.castShadow=c.im.receiveShadow=true,c.im.frustumCulled=false;c.m.slice(0,90).forEach((m,i)=>c.im.setMatrixAt(i,m));c.im.count=Math.min(90,n);c.im.instanceMatrix.needsUpdate=true;c.m=[]}
   // street name plates at the nearest corners
   const J=new Set();for(const e of E)if(e.a!==undefined&&e.n>=0&&e.c<=8)J.add(e.a).add(e.b);const js=[...J].filter(i=>nodes[i].e.length>2).map(i=>({i,d:Math.hypot(nodes[i].x-x,nodes[i].y-y)})).filter(j=>j.d<85).sort((a,b)=>a.d-b.d).slice(0,9);
   for(const{i}of js){const N=nodes[i],es=N.e.map(k=>edges[k]).filter(e=>e.n>=0);if(!es.length)continue;const w=Math.max(...N.e.map(k=>edges[k].w))/2+1;let p;for(let k=0;k<8&&!p;k++){const a=.4+k*Math.PI/4,q=[N.x+Math.cos(a)*(w+1.4),N.y+Math.sin(a)*(w+1.4)];if(!blocked(...q)&&!onRoad(q[0],q[1],.2))p=q}if(!p)continue;const z=H(...p)+.16;put('plate',...p,z,0);const seen=new Set();let k=0;for(const e of es){if(seen.has(e.n)||k>1)continue;seen.add(e.n);const q=at(e,e.a===i?1:e.L-1),m=new T.Mesh(PG,plate(D.NAMES[e.n]));m.scale.set(1.25,.28,1);m.position.set(p[0],z+2.7-k*.32,-p[1]);m.rotation.y=Math.atan2(q[3],q[2]);G.near.add(m);flatS.push(m);k++}}
   if(wires){G.near.remove(wires);wires.geometry.dispose()}wires=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(W,3)),wireM);G.near.add(wires);
   // trees: mapped canopy points, drawn as full trees nearby
-  const lot=TV.map(()=>[]),fl=TF.map(()=>[]),pl=[],Rt=small?150:230;for(const c of treeCells){if(Math.abs(c.x-x)>250+Rt||Math.abs(c.y-y)>250+Rt)continue;for(const p of c.pts){const d=Math.hypot(p[0]-x,p[1]-y);if(d>Rt)continue;const z=H(p[0],p[1]);if(p[4]){const s=clamp(p[2],5,12)/9;pl.push(X4(tr(p[0],z,-p[1]),ry(p[3]*6.28),sc(s,s,s)));continue}const dd=d<(small?32:62),A=dd?TV:TF,i=Math.floor(p[3]*A.length*.999),h=clamp(p[2],3.4,18),s=h/A[i].top;(dd?lot:fl)[i].push(X4(tr(p[0],z,-p[1]),ry(p[3]*40),sc(s*1.05,s,s*1.05)))}}
+  const lot=TV.map(()=>[]),fl=TF.map(()=>[]),pl=palms.map(([a,b],i)=>{const s=.72+(i*7%5)*.08;return X4(tr(a,H(a,b),-b),ry(i*2.1),sc(s,s,s))}),Rt=small?150:230;for(const c of treeCells){if(Math.abs(c.x-x)>250+Rt||Math.abs(c.y-y)>250+Rt)continue;for(const p of c.pts){const d=Math.hypot(p[0]-x,p[1]-y);if(d>Rt)continue;const z=H(p[0],p[1]);if(p[4]){const s=clamp(p[2],5,12)/9;pl.push(X4(tr(p[0],z,-p[1]),ry(p[3]*6.28),sc(s,s,s)));continue}const dd=d<(small?32:62),A=dd?TV:TF,i=Math.floor(p[3]*A.length*.999),h=clamp(p[2],3.4,18),s=h/A[i].top;(dd?lot:fl)[i].push(X4(tr(p[0],z,-p[1]),ry(p[3]*40),sc(s*1.05,s,s*1.05)))}}
   // the replanted palm median on the seafront avenue (reported January 2026)
   for(const e of E){if(!seaAve(e.n>=0?D.NAMES[e.n]:'')||e.c>4)continue;for(let s=6;s<e.L;s+=13){const q=at(e,s);for(const o of[-1,1]){let hit=null;for(let k=e.w/2+2;k<15&&!hit;k+=1.5){const px=q[0]-q[3]*o*k,py=q[1]+q[2]*o*k;for(const f of E)if(f!==e&&f.id>e.id&&seaAve(f.n>=0?D.NAMES[f.n]:'')&&project(f,px,py).d<1.2){hit=k;break}}if(hit){const k=hit/2,px=q[0]-q[3]*o*k,py=q[1]+q[2]*o*k;if(Math.hypot(px-x,py-y)<Rt&&!blocked(px,py)){const c=.82+((s*7+e.id)%5)*.05;pl.push(X4(tr(px,H(px,py),-py),ry(s),sc(c,c,c)))}break}}}}
   TV.forEach((v,i)=>plant(v,lot[i]));TF.forEach((v,i)=>plant(v,fl[i]));plant(PALM,pl);U.uWalk.value.set(x,-y,Rt);
   // ship-to-shore cranes at the container berth (four reported)
   for(let i=0;i<4;i++){const px=2620+i*72,py=1720+i*150;if(Math.hypot(px-x,py-y)<3000)add('crane',X4(tr(px,1.8,-py),ry(1.12+Math.PI/2)),'#fff')}
   flush();renderer.shadowMap.needsUpdate=true}
+const pathAt=(E,a,m)=>{for(const e of E)if(e.c>=10&&project(e,a[0],a[1]).d<e.w/2+m)return true;return false};
+// ---------- grass: tufts around the walker wherever the ground picture is green
+const TU=small?5000:14000,TR0=small?22:34;let tuft=null,t0=null;const spot=new Map();
+function grass(x,y){if(t0&&Math.hypot(x-t0[0],y-t0[1])<TR0*.16)return;t0=[x,y];
+  if(!tuft){const P=[],C=[],N=[],r=rnd(12);for(let i=0;i<(small?9:12);i++){const a=r()*6.28,b=Math.sqrt(r())*.26,h=.07+r()*.11,w=.006+r()*.005,l=.02+r()*.07,cx=Math.cos(a)*b,cz=Math.sin(a)*b,c=Math.cos(a*2.3),s=Math.sin(a*2.3),V=[[cx-c*w,0,cz-s*w],[cx+c*w,0,cz+s*w],[cx-s*l,h,cz+c*l]];for(const k of[0,1,2,1,0,2]){P.push(...V[k]);N.push(0,1,0);const g=k===2?1.35:.78;C.push(g,g,g*.9)}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+    tuft=new T.InstancedMesh(g,mat({vertexColors:true},{v:'float hq=transformed.y;vec3 wq=instanceMatrix[3].xyz;transformed.xz+=hq*hq*4.*vec2(sin(uTime*1.7+wq.x*.5+wq.z*.3),cos(uTime*1.3+wq.z*.5))*.35;',vHead:'uniform float uTime;'}),TU);tuft.frustumCulled=false;tuft.receiveShadow=true;tuft.setColorAt(0,cc.set('#fff'));G.near.add(tuft)}
+  // a fixed lattice, so tufts stay where they are as you walk; they shrink towards the edge instead of popping
+  // whether a spot can grow grass never changes, so it is worked out once
+  const E=[...edgesIn(x,y,TR0+12)],st=Math.sqrt(Math.PI*TR0*TR0/TU)*.86,i0=Math.floor((x-TR0)/st),j0=Math.floor((y-TR0)/st),n=Math.ceil(TR0*2/st),M=tuft.instanceMatrix.array,K=tuft.instanceColor.array;let k=0;if(spot.size>60000)spot.clear();
+  for(let i=i0;i<=i0+n&&k<TU;i++)for(let j=j0;j<=j0+n&&k<TU;j++){const cx=(i+.5)*st-x,cy=(j+.5)*st-y;if(cx*cx+cy*cy>TR0*TR0)continue;const id=(i+20000)*40000+j+20000;let g=spot.get(id);
+    if(g===undefined){const a=Math.abs(Math.sin(i*127.1+j*311.7)*43758.5)%1,b=Math.abs(Math.sin(i*269.5+j*183.3)*43758.5)%1,px=(i+a)*st,py=(j+b)*st;g=null;if(D.lawn(px,py)&&!D.wet(px,py)&&!E.some(e=>project(e,px,py).d<e.w/2+(e.c>=2&&e.c<10?2.4:.12))&&!blocked(px,py)){const v=(a*7+b*3)%1;g=[px,H(px,py)-.01,-py,Math.cos(a*6.28),Math.sin(a*6.28),(.7+((a*17+b*5)%1)*.8)*(small?1.25:1.1),.17+v*.14,.27+v*.12,.055+v*.04]}spot.set(id,g)}
+    if(!g)continue;const d=Math.hypot(g[0]-x,-g[2]-y),s=g[5]*(1-Math.min(1,Math.max(0,(d/TR0-.6)/.4))**2),w=s*1.5,o=k*16,q=k*3;M[o]=g[3]*w;M[o+1]=0;M[o+2]=-g[4]*w;M[o+3]=0;M[o+4]=0;M[o+5]=s;M[o+6]=0;M[o+7]=0;M[o+8]=g[4]*w;M[o+9]=0;M[o+10]=g[3]*w;M[o+11]=0;M[o+12]=g[0];M[o+13]=g[1];M[o+14]=g[2];M[o+15]=1;K[q]=g[6];K[q+1]=g[7];K[q+2]=g[8];k++}
+  tuft.count=k;tuft.visible=k>0;tuft.instanceMatrix.needsUpdate=true;tuft.instanceColor.needsUpdate=true}
 function inside2(o,x,y){const r=o.rings[0];let c=false,m=1e9;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c;const l=Math.hypot(d-a,e-b)||1;m=Math.min(m,Math.abs((d-a)*(b-y)-(a-x)*(e-b))/l)}return c&&m>1.3}
 export function onRoad(x,y,m=0,skip){for(const e of edgesIn(x,y,12))if(e!==skip&&e.c>=1&&e.c<10&&project(e,x,y).d<e.w/2+m)return e;return null}
 export function lampUniform(x,y){lamps.sort((a,b)=>Math.hypot(a[0]-x,a[2]+y)-a[3]*6-Math.hypot(b[0]-x,b[2]+y)+b[3]*6);for(let i=0;i<U.uLamp.value.length;i++){const l=lamps[i];l?U.uLamp.value[i].set(...l):U.uLamp.value[i].set(0,-999,0,0)}}

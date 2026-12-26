@@ -6,8 +6,8 @@ Made after [Open Cambridge](https://github.com/burhanazeem/open-cambridge), and 
 
 ## What it does
 
-- **Walk.** Drag to look. Hold the stick, the arrows or W A S D to move, and let go to stop. Switch between walking, running and cycling with the button beside the stick or the R key. Or tap the ground to walk there; any touch stops you.
-- **Stories.** 43 sourced stories pinned where they happened, 11 of them legends and gossip, marked as such, the origins of about 60 street names, 287 earthquakes since 1915 and the city in numbers. They also appear as you walk past. Settings can hide all stories, or only the legends and gossip.
+- **Walk.** Drag to look. Hold the stick, the arrows or W A S D to move, and let go to stop. Switch between walking, running and cycling with the button beside the stick or the R key. Tap the round map to open a big one, choose a place and go there. Or tap the ground to walk there; any touch stops you.
+- **Stories.** 57 sourced stories pinned where they happened, 24 of them legends and gossip, marked as such, the origins of about 60 street names, 287 earthquakes since 1915 and the city in numbers. They also appear as you walk past. Settings can hide all stories, or only the legends and gossip.
 - **Check a home.** Pick a building to see hours of sun on each side, from which floor the sea is visible, and how far things are on foot.
 - **Shady routes.** Pick two points and an hour. It compares the shortest walk with the shadiest one, using building and tree shadows.
 - **10-minute walk.** See what is within ten minutes of any point, or colour the whole city by walking time to the nearest pharmacy, school, grocery and so on.
@@ -67,3 +67,7 @@ The scripts in `pipeline/` were run step by step during development. They need t
 - **Trees:** Meta and World Resources Institute canopy height map (CC BY 4.0).
 - **Ground cover:** © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (CC BY 4.0).
 - **Elevation:** [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/).
+
+## Seafront
+
+Building heights by the water follow a rule given by a local: at most two floors between the coast road and the sea, at most five in the first row across the road (`pipeline/12_seafront_heights.py`, run after step 7). Recorded heights are kept. The lamps, benches, palms, shrubs and grass along the seafront paths are illustration, not a survey.

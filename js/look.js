@@ -8,7 +8,7 @@ export const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,10,60000);scene.fog=new T.Fog(0xffffff,1e6,2e6);
 export const sun=new T.DirectionalLight(0xffffff,3),hemi=new T.HemisphereLight(0xffffff,0xb09070,1.6);
-sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.bias=-.0004;scene.add(sun,sun.target,hemi);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;scene.add(sun,sun.target,hemi);
 export const sdir=new T.Vector3(0,1,0),NL=10;
 export const U={uNight:{value:0},uMode:{value:0},uSplit:{value:.5},uRes:{value:1},uTime:{value:0},s22:{value:null},s26:{value:null},uChg:{value:null},uGrow:{value:null},uYear:{value:21},uSea:{value:null},pvBed:{value:null},uSun:{value:sdir},uSunC:{value:new T.Color()},uWarm:{value:new T.Color(1,1,1)},uCool:{value:new T.Color(1,1,1)},uHigh:{value:new T.Color()},uLow:{value:new T.Color()},ocDay:{value:1},ocGlow:{value:.2},uLamp:{value:Array.from({length:NL},()=>new T.Vector4(0,-999,0,0))},uRoll:{value:0},uWalk:{value:new T.Vector3(0,0,-1)},uNear:{value:new T.Vector4(1,1,-1,-1)}};
 export const NOISE=`float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -74,6 +74,6 @@ void main(){vec3 c=texture2D(frame,uv0).rgb;if(ao>.5)c*=1.-occ(pos(uv0))*vec3(1.
  gl_FragColor=vec4(clamp(c,0.,1.),1.);
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(fract(dot(gl_FragCoord.xy,vec2(.75488,.56984)))-.5)/255.;}`}));quad.frustumCulled=false;
-export const Q={dpr:Math.min(devicePixelRatio,small?1.3:1.75),ao:!small};
+export const Q={dpr:Math.min(devicePixelRatio,small?1.5:1.75),ao:!small,max:Math.min(devicePixelRatio,small?2.25:2)};
 export function resize(){renderer.setPixelRatio(Q.dpr);renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();U.uRes.value=renderer.domElement.width;rt?.dispose();rt?.depthTexture.dispose();const w=renderer.domElement.width,h=renderer.domElement.height,dt=new T.DepthTexture(w,h,T.UnsignedIntType);dt.minFilter=dt.magFilter=T.NearestFilter;rt=new T.WebGLRenderTarget(w,h,{depthTexture:dt,type:T.HalfFloatType,samples:small||w*h>3.4e6?2:4});pu.frame.value=rt.texture;pu.depth.value=dt;pu.pixel.value.set(1/w,1/h);S.redraw()}
 export function draw(dist){const p=cam.projectionMatrix.elements;pu.scale.value.set(2/p[0],2/p[5]);pu.planes.value.set(cam.near,1-cam.near/cam.far);pu.ao.value=Q.ao&&U.uMode.value<2.5?1:0;pu.unit.value=S.walking?3.28:60/Math.max(60,dist)*3.28*.9;pu.film.value=U.uMode.value===0||S.walking?1:0;renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(quad,quadCam)}

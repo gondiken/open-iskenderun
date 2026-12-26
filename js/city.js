@@ -6,8 +6,12 @@ import {bMat} from './facade.js';
 export const G={};for(const k of['land','sea','roads','bld','trees','fx','near'])scene.add(G[k]=new T.Group());
 export async function land(){
   const [g,s]=await Promise.all([tex('ground.jpg'),tex('sea.png',false)]);U.uSea.value=s;
-  const c=document.createElement('canvas');c.width=700;c.height=720;const x=c.getContext('2d');x.drawImage(s.image,0,0,700,720);const px=x.getImageData(0,0,700,720).data;
+  const c=document.createElement('canvas');c.width=700;c.height=720;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(s.image,0,0,700,720);const px=x.getImageData(0,0,700,720).data;
   D.seaPx=(e,n)=>px[(clamp((7400-n)/20|0,0,719)*700+clamp((e+7000)/20|0,0,699))*4]>127;
+  // the drawn shoreline at 5 m, and where the ground picture is green: walking and grass must agree with what is on screen
+  {const w=2800,h=2880,n=360,wet=new Uint8Array(w*h),b=document.createElement('canvas');b.width=w;b.height=n;const q=b.getContext('2d',{willReadFrequently:true});for(let j=0;j<h;j+=n){q.drawImage(s.image,0,-j);const d=q.getImageData(0,0,w,n).data;for(let i=0;i<w*n;i++)wet[j*w+i]=d[i*4]}
+   const at=(x,y)=>wet[clamp(y,0,h-1)*w+clamp(x,0,w-1)];D.wet=(e,n)=>{const u=(e+7000)/5-.5,v=(7400-n)/5-.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;return(at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b>127};
+   c.width=1400;c.height=1440;x.drawImage(g.image,0,0,1400,1440);const d=x.getImageData(0,0,1400,1440).data,L=v=>(v/255)**2.2,gr=new Uint8Array(1400*1440);for(let i=0;i<gr.length;i++){const G=L(d[i*4+1]);gr[i]=G-Math.max(L(d[i*4]),L(d[i*4+2])*1.15)>.03?1:0}D.lawn=(e,n)=>gr[clamp((7400-n)/10|0,0,1439)*1400+clamp((e+7000)/10|0,0,1399)]===1}
   const TR=D.TR,seaPx=D.seaPx,{nx,ny,step,dm}=TR,pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6);let k=0;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i;pos[o*3]=TR.x0+i*step;pos[o*3+1]=dm[o]/10;pos[o*3+2]=-(TR.y1-j*step);uv[o*2]=i/(nx-1);uv[o*2+1]=1-j/(ny-1)}
   for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i;ix.set([a,a+nx,a+1,a+1,a+nx,a+nx+1],k);k+=6}
@@ -18,7 +22,7 @@ export async function land(){
     else if(uMode>4.5){vec3 c=texture2D(s26,vMapUv).rgb;vec4 k=texture2D(uChg,vMapUv);diffuseColor.rgb=mix(vec3(dot(c,vec3(.33)))*.8+.1*c,pow(k.rgb/max(k.a,.01),vec3(1.))*1.1,step(.4,k.a)*.86);}
     else{if(texture2D(uSea,vMapUv).r>.5)discard;float px=fwidth(vWP.x)+fwidth(vWP.z),d=1.-smoothstep(.05,.6,px);vec3 c=diffuseColor.rgb;float grass=smoothstep(.0,.05,c.g-max(c.r,c.b*1.15));
      vec4 a=texture2D(pvBed,vWP.xz*.41),b=texture2D(pvBed,vWP.xz*.045),e=texture2D(pvBed,vWP.xz*.007);
-     vec3 lawn=c*mix(vec3(.55,.62,.42),vec3(1.2,1.12,.8),smoothstep(.3,.72,b.b*.6+a.g*.4));vec2 bl=vWP.xz*vec2(9.,3.);lawn*=1.+d*.55*(ns(bl)*ns(bl.yx*1.3+7.)-.28);
+     vec3 lawn=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.05,1.08,.62),.45)*mix(vec3(.5,.56,.42),vec3(1.12,1.02,.78),smoothstep(.3,.72,b.b*.6+a.g*.4));lawn=mix(lawn,C(150.,132.,88.),.55*smoothstep(.52,.74,e.b*.55+b.g*.45));vec2 bl=vWP.xz*vec2(9.,3.);lawn*=1.+d*.55*(ns(bl)*ns(bl.yx*1.3+7.)-.28);
      vec3 yard=c*vec3(.80,.78,.75);vec2 sl=abs(fract(vWP.xz/2.4)-.5);yard*=1.+d*.42*(a.r-.47)+.4*(b.b-.5);yard*=1.-.22*d*step(.488,max(sl.x,sl.y));yard=mix(yard,yard*vec3(.7,.68,.66),smoothstep(.45,.8,e.b));yard*=mix(vec3(1.),vec3(.74,.75,.77),step(uNear.x,uNear.z));
      diffuseColor.rgb=mix(c*(.95+.12*ns(vWP.xz*.03)),mix(yard,lawn,grass),1.-smoothstep(.2,2.,px));}`});
   const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true;G.land.add(mesh);
